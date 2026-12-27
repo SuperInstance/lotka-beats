@@ -2,11 +2,7 @@
 //!
 //! Run with: cargo run --example advanced
 
-use lotka_beats::{
-    MusicEcosystem, MusicalSpecies, TimbreProfile,
-    LotkaVolterra, Stability,
-    genre, midi, equilibrium,
-};
+use lotka_beats::{equilibrium, genre, midi, LotkaVolterra, MusicEcosystem};
 
 fn main() {
     println!("=== Advanced Lotka-Volterra Beats ===\n");
@@ -47,8 +43,10 @@ fn main() {
         println!("     {}: {:.4}", sp.name, pops[i]);
     }
     println!("   Total population: {:.2}", eco.total_population());
-    println!("   Shannon diversity: {:.3}",
-        MusicEcosystem::shannon_diversity(&pops));
+    println!(
+        "   Shannon diversity: {:.3}",
+        MusicEcosystem::shannon_diversity(&pops)
+    );
 
     // ── Direct RK4 solver ──
     println!("\n2. Direct Lotka-Volterra solver");
@@ -71,11 +69,19 @@ fn main() {
     println!("\n3. Equilibrium analysis");
     let fps = equilibrium::find_fixed_points(&eco).unwrap();
     for fp in &fps {
-        println!("   {} ({:?})", fp.name.as_deref().unwrap_or("?"), fp.stability);
-        println!("     Populations: {:?}", fp.populations
-            .iter().zip(eco.species.iter())
-            .map(|(p, s)| format!("{}={:.3}", s.name, p))
-            .collect::<Vec<_>>());
+        println!(
+            "   {} ({:?})",
+            fp.name.as_deref().unwrap_or("?"),
+            fp.stability
+        );
+        println!(
+            "     Populations: {:?}",
+            fp.populations
+                .iter()
+                .zip(eco.species.iter())
+                .map(|(p, s)| format!("{}={:.3}", s.name, p))
+                .collect::<Vec<_>>()
+        );
     }
 
     // ── MIDI generation ──
@@ -86,8 +92,10 @@ fn main() {
     println!("   Tempo: {:.1} BPM", seq.tempo_bpm);
     println!("   PPQN: {}", seq.ppqn);
     if let Some(first) = seq.events.first() {
-        println!("   First event: tick={}, ch={}, note={}, vel={}",
-            first.tick, first.channel, first.note, first.velocity);
+        println!(
+            "   First event: tick={}, ch={}, note={}, vel={}",
+            first.tick, first.channel, first.note, first.velocity
+        );
     }
 
     // ── Population tracking over time ──
@@ -98,12 +106,18 @@ fn main() {
     }
     eco2.run(50).unwrap();
     for snap in eco2.history.iter().step_by(10) {
-        let names: Vec<String> = snap.populations.iter()
+        let names: Vec<String> = snap
+            .populations
+            .iter()
             .zip(eco2.species.iter())
             .map(|(p, s)| format!("{}={:.2}", s.name, p))
             .collect();
-        println!("   t={:5.2}: {} (diversity={:.3})",
-            snap.time, names.join(", "), snap.diversity);
+        println!(
+            "   t={:5.2}: {} (diversity={:.3})",
+            snap.time,
+            names.join(", "),
+            snap.diversity
+        );
     }
 
     // ── Building interaction vectors ──

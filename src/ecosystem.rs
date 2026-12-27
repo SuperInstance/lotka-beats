@@ -33,7 +33,7 @@ pub struct MusicEcosystem {
 impl MusicEcosystem {
     /// Create a new ecosystem with the given step size.
     pub fn new(dt: f64) -> Result<Self, Error> {
-        if dt <= 0.0 {
+        if !(dt.is_finite() && dt > 0.0) {
             return Err(Error::InvalidStepSize(dt));
         }
         Ok(Self {

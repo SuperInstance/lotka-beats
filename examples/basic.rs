@@ -2,7 +2,7 @@
 //!
 //! Run with: cargo run --example basic
 
-use lotka_beats::{MusicEcosystem, genre};
+use lotka_beats::{genre, MusicEcosystem};
 
 fn main() {
     // Create a classic predator-prey ecosystem: Jazz vs Blues

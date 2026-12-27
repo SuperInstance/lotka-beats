@@ -333,7 +333,12 @@ mod tests {
         }
         eco.run(1000).unwrap();
         for sp in &eco.species {
-            assert!(sp.population > 0.0, "population of {} went negative: {}", sp.name, sp.population);
+            assert!(
+                sp.population > 0.0,
+                "population of {} went negative: {}",
+                sp.name,
+                sp.population
+            );
         }
     }
 
@@ -366,3 +371,7 @@ mod tests {
         assert!(e.to_string().contains("no species"));
     }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct Readme;

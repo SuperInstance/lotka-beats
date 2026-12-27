@@ -10,7 +10,7 @@ Generative music systems either sound random (white noise with envelope) or stat
 
 The **Lotka-Volterra equations** model predator-prey dynamics in ecology:
 
-```
+```text
 dN₁/dt = N₁(r₁ + a₁₁N₁ + a₁₂N₂)
 dN₂/dt = N₂(r₂ + a₂₁N₁ + a₂₂N₂)
 ```
@@ -33,7 +33,7 @@ This crate implements:
 
 ## Architecture
 
-```
+```text
                     ┌─────────────────────────────┐
                     │      MusicEcosystem          │
                     │ (species list, time, dt,     │
@@ -76,7 +76,7 @@ This crate implements:
 
 For n species with populations N₁, ..., Nₙ:
 
-```
+```text
 dNᵢ/dt = Nᵢ × (rᵢ + Σⱼ aᵢⱼ × Nⱼ)
 ```
 
@@ -91,7 +91,7 @@ Where:
 
 We use 4th-order Runge-Kutta for accuracy:
 
-```
+```text
 k₁ = f(N)
 k₂ = f(N + dt/2 × k₁)
 k₃ = f(N + dt/2 × k₂)
@@ -105,7 +105,7 @@ This is 4th-order accurate: the error is O(dt⁵) per step.
 
 Fixed points are where dN/dt = 0. For non-trivial equilibria (N ≠ 0):
 
-```
+```text
 rᵢ + Σⱼ aᵢⱼ × Nⱼ* = 0
 ```
 
@@ -113,13 +113,17 @@ This is a linear system A × N* = −r, solved via Gaussian elimination.
 
 Stability is analyzed via the Jacobian at the fixed point:
 
-```
-Jᵢⱼ = aᵢⱼ × Nᵢ*
+```text
+Jᵢⱼ = aᵢⱼ × Nᵢ*                      (Nᵢ* > 0)
+Jᵢᵢ = rᵢ + Σⱼ aᵢⱼ × Nⱼ*             (Nᵢ* = 0)
 ```
 
 - All eigenvalues with negative real parts → **Stable** (sustainable genre)
 - Any positive real part → **Unstable** (transient fad)
 - Mixed → **Saddle** (stable in some directions, unstable in others)
+- Zero real parts and nothing positive → **Neutral**; a failed computation → **Unknown**
+
+Only silence and the all-species solution are reported, not boundary points where some species are absent.
 
 ## Quick Start
 
@@ -242,7 +246,7 @@ println!("Chord: {:?}", chord);
 
 The ecosystem computes Shannon entropy as a diversity metric:
 
-```
+```text
 H = −Σ (Nᵢ/N_total) × ln(Nᵢ/N_total)
 ```
 

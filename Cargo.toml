@@ -1,6 +1,6 @@
 [package]
 name = "lotka-beats"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Generative music via Lotka-Volterra population dynamics — genres compete, new genres emerge"
 license = "MIT"

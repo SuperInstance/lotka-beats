@@ -41,7 +41,7 @@ pub fn ecosystem_to_midi(ecosystem: &MusicEcosystem) -> Result<MidiSequence, Err
         return Err(Error::EmptyEcosystem);
     }
 
-        let _n = ecosystem.species.len();
+    let _n = ecosystem.species.len();
     let populations: Vec<f64> = ecosystem.species.iter().map(|s| s.population).collect();
     let total: f64 = populations.iter().sum();
 
@@ -62,14 +62,15 @@ pub fn ecosystem_to_midi(ecosystem: &MusicEcosystem) -> Result<MidiSequence, Err
     let mut events = Vec::new();
 
     // Generate events for each species proportional to population
-        let _steps = ecosystem.history.len();
+    let _steps = ecosystem.history.len();
     let tick_step = ppqn as u32 * 4; // whole note per history step
 
     for (step_idx, snap) in ecosystem.history.iter().enumerate() {
         let base_tick = step_idx as u32 * tick_step;
 
         for (sp_idx, sp) in ecosystem.species.iter().enumerate() {
-            let pop = snap.populations[sp_idx];
+            // A species added after this step had no population yet.
+            let pop = snap.populations.get(sp_idx).copied().unwrap_or(0.0);
             if pop < 0.01 {
                 continue;
             }
@@ -100,7 +101,7 @@ pub fn ecosystem_to_midi(ecosystem: &MusicEcosystem) -> Result<MidiSequence, Err
 
                 // Octave: base octave + offset from species index
                 let octave: u8 = 4 + (sp_idx % 3) as u8;
-                let note = (octave * 12 + pitch_class).min(127);
+                let note = (octave * 12).saturating_add(pitch_class).min(127);
 
                 // Velocity: based on population dynamics and timbre
                 let base_vel = (weight * 100.0 + 27.0).min(127.0);
@@ -126,10 +127,7 @@ pub fn ecosystem_to_midi(ecosystem: &MusicEcosystem) -> Result<MidiSequence, Err
     // Sort by tick
     events.sort_by_key(|e| e.tick);
 
-    let name = format!(
-        "{}-Ecosystem-t{:.1}",
-        dominant.name, ecosystem.time
-    );
+    let name = format!("{}-Ecosystem-t{:.1}", dominant.name, ecosystem.time);
 
     Ok(MidiSequence {
         events,
@@ -148,14 +146,18 @@ pub fn population_to_chord(species: &[MusicalSpecies], populations: &[f64]) -> V
 
     let mut chord = Vec::new();
     for (i, sp) in species.iter().enumerate() {
-        let ratio = populations[i] / total;
+        let ratio = populations.get(i).copied().unwrap_or(0.0) / total;
         if ratio > 0.1 && !sp.scale.is_empty() {
             // Add root and third of the species' scale
             let root = sp.scale[0];
-            let third = if sp.scale.len() > 2 { sp.scale[2] } else { root + 4 };
+            let third = if sp.scale.len() > 2 {
+                sp.scale[2]
+            } else {
+                root.saturating_add(4)
+            };
             let octave: u8 = 4 + (i % 2) as u8;
-            chord.push((octave * 12 + root).min(127));
-            chord.push((octave * 12 + third).min(127));
+            chord.push((octave * 12).saturating_add(root).min(127));
+            chord.push((octave * 12).saturating_add(third).min(127));
         }
     }
     chord.sort();
@@ -167,7 +169,10 @@ pub fn population_to_chord(species: &[MusicalSpecies], populations: &[f64]) -> V
 pub fn midi_to_text(seq: &MidiSequence) -> String {
     let mut lines = Vec::new();
     lines.push(format!("Sequence: {}", seq.name));
-    lines.push(format!("Tempo: {:.1} BPM, PPQN: {}", seq.tempo_bpm, seq.ppqn));
+    lines.push(format!(
+        "Tempo: {:.1} BPM, PPQN: {}",
+        seq.tempo_bpm, seq.ppqn
+    ));
     lines.push(format!("Events: {}", seq.events.len()));
     lines.push("---".to_string());
     for e in &seq.events {
