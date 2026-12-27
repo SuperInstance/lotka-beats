@@ -52,20 +52,27 @@ impl LotkaVolterra {
     pub fn derivatives(&self, populations: &[f64]) -> Vec<f64> {
         let n = self.n;
         let mut dn = vec![0.0; n];
-        for i in 0..n {
+        for (i, out) in dn.iter_mut().enumerate() {
             let mut sum = self.intrinsic[i];
             for (j, &pop) in populations.iter().enumerate().take(n) {
                 sum += self.interaction_matrix[i][j] * pop;
             }
-            dn[i] = populations[i] * sum;
+            // A missing population is not known.
+            *out = populations.get(i).copied().unwrap_or(f64::NAN) * sum;
         }
         dn
     }
 
     /// Advance populations by one RK4 step.
     pub fn step(&self, populations: &[f64], dt: f64) -> Result<Vec<f64>, Error> {
-        if dt <= 0.0 {
+        if !(dt.is_finite() && dt > 0.0) {
             return Err(Error::InvalidStepSize(dt));
+        }
+        if populations.len() != self.n {
+            return Err(Error::InteractionMatrixMismatch {
+                expected: self.n,
+                got: populations.len(),
+            });
         }
         let k1 = self.derivatives(populations);
 

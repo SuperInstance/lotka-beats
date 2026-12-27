@@ -371,3 +371,7 @@ mod tests {
         assert!(e.to_string().contains("no species"));
     }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct Readme;

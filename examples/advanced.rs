@@ -2,10 +2,7 @@
 //!
 //! Run with: cargo run --example advanced
 
-use lotka_beats::{
-    equilibrium, genre, midi, LotkaVolterra, MusicEcosystem, MusicalSpecies, Stability,
-    TimbreProfile,
-};
+use lotka_beats::{equilibrium, genre, midi, LotkaVolterra, MusicEcosystem};
 
 fn main() {
     println!("=== Advanced Lotka-Volterra Beats ===\n");

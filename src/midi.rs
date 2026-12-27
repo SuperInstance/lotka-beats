@@ -69,7 +69,8 @@ pub fn ecosystem_to_midi(ecosystem: &MusicEcosystem) -> Result<MidiSequence, Err
         let base_tick = step_idx as u32 * tick_step;
 
         for (sp_idx, sp) in ecosystem.species.iter().enumerate() {
-            let pop = snap.populations[sp_idx];
+            // A species added after this step had no population yet.
+            let pop = snap.populations.get(sp_idx).copied().unwrap_or(0.0);
             if pop < 0.01 {
                 continue;
             }
@@ -100,7 +101,7 @@ pub fn ecosystem_to_midi(ecosystem: &MusicEcosystem) -> Result<MidiSequence, Err
 
                 // Octave: base octave + offset from species index
                 let octave: u8 = 4 + (sp_idx % 3) as u8;
-                let note = (octave * 12 + pitch_class).min(127);
+                let note = (octave * 12).saturating_add(pitch_class).min(127);
 
                 // Velocity: based on population dynamics and timbre
                 let base_vel = (weight * 100.0 + 27.0).min(127.0);
@@ -145,18 +146,18 @@ pub fn population_to_chord(species: &[MusicalSpecies], populations: &[f64]) -> V
 
     let mut chord = Vec::new();
     for (i, sp) in species.iter().enumerate() {
-        let ratio = populations[i] / total;
+        let ratio = populations.get(i).copied().unwrap_or(0.0) / total;
         if ratio > 0.1 && !sp.scale.is_empty() {
             // Add root and third of the species' scale
             let root = sp.scale[0];
             let third = if sp.scale.len() > 2 {
                 sp.scale[2]
             } else {
-                root + 4
+                root.saturating_add(4)
             };
             let octave: u8 = 4 + (i % 2) as u8;
-            chord.push((octave * 12 + root).min(127));
-            chord.push((octave * 12 + third).min(127));
+            chord.push((octave * 12).saturating_add(root).min(127));
+            chord.push((octave * 12).saturating_add(third).min(127));
         }
     }
     chord.sort();
