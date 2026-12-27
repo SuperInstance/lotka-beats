@@ -25,7 +25,10 @@ impl fmt::Display for Error {
                 write!(f, "population for '{species}' diverged: {value}")
             }
             Error::InteractionMatrixMismatch { expected, got } => {
-                write!(f, "interaction matrix mismatch: expected {expected} entries, got {got}")
+                write!(
+                    f,
+                    "interaction matrix mismatch: expected {expected} entries, got {got}"
+                )
             }
         }
     }

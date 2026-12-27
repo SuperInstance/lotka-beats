@@ -194,7 +194,12 @@ fn compute_eigenvalues_2x2_or_trace_det(jac: &[Vec<f64>], n: usize) -> Vec<(f64,
         jac.iter()
             .enumerate()
             .map(|(i, row)| {
-                let radius: f64 = row.iter().enumerate().filter(|(j, _)| *j != i).map(|(_, v)| v.abs()).sum();
+                let radius: f64 = row
+                    .iter()
+                    .enumerate()
+                    .filter(|(j, _)| *j != i)
+                    .map(|(_, v)| v.abs())
+                    .sum();
                 (row[i], radius)
             })
             .collect()

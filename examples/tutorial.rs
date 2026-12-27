@@ -2,7 +2,7 @@
 //!
 //! Run with: cargo run --example tutorial
 
-use lotka_beats::{MusicEcosystem, MusicalSpecies, TimbreProfile, genre, midi, equilibrium};
+use lotka_beats::{equilibrium, genre, midi, MusicEcosystem, MusicalSpecies, TimbreProfile};
 
 fn main() {
     println!("=== Lotka-Volterra Beats Tutorial ===\n");
@@ -18,16 +18,20 @@ fn main() {
         ("HipHop", genre::hip_hop()),
     ];
     for (name, sp) in &genres {
-        println!("  {}: scale={:?}, tempo={}-{}, brightness={:.1}",
-            name, sp.scale, sp.tempo_range.0, sp.tempo_range.1, sp.timbre.brightness);
+        println!(
+            "  {}: scale={:?}, tempo={}-{}, brightness={:.1}",
+            name, sp.scale, sp.tempo_range.0, sp.tempo_range.1, sp.timbre.brightness
+        );
     }
 
     // Step 2: Classic predator-prey (Jazz vs Blues)
     println!("\nStep 2: Classic predator-prey (Jazz vs Blues)");
     let mut eco = MusicEcosystem::new(0.1).unwrap();
     for sp in genre::classic_predator_prey() {
-        println!("  Adding {} (pop={:.1}, growth={:.2}, death={:.2})",
-            sp.name, sp.population, sp.growth_rate, sp.death_rate);
+        println!(
+            "  Adding {} (pop={:.1}, growth={:.2}, death={:.2})",
+            sp.name, sp.population, sp.growth_rate, sp.death_rate
+        );
         eco.add_species(sp);
     }
 
@@ -37,9 +41,13 @@ fn main() {
         eco.step().unwrap();
         if step % 5 == 0 {
             let pops = eco.populations();
-            println!("  t={:5.1}: Jazz={:.3}, Blues={:.3}, diversity={:.3}",
-                eco.time, pops[0], pops[1],
-                MusicEcosystem::shannon_diversity(&pops));
+            println!(
+                "  t={:5.1}: Jazz={:.3}, Blues={:.3}, diversity={:.3}",
+                eco.time,
+                pops[0],
+                pops[1],
+                MusicEcosystem::shannon_diversity(&pops)
+            );
         }
     }
 
@@ -47,7 +55,11 @@ fn main() {
     println!("\nStep 4: Equilibrium (fixed points)");
     let fps = equilibrium::find_fixed_points(&eco).unwrap();
     for fp in &fps {
-        println!("  {} ({:?})", fp.name.as_deref().unwrap_or("?"), fp.stability);
+        println!(
+            "  {} ({:?})",
+            fp.name.as_deref().unwrap_or("?"),
+            fp.stability
+        );
         println!("    Populations: {:?}", fp.populations);
     }
 
@@ -68,7 +80,11 @@ fn main() {
     // Step 6: MIDI output
     println!("\nStep 6: MIDI output");
     let seq = midi::ecosystem_to_midi(&eco).unwrap();
-    println!("  {} events, tempo={:.1} BPM", seq.events.len(), seq.tempo_bpm);
+    println!(
+        "  {} events, tempo={:.1} BPM",
+        seq.events.len(),
+        seq.tempo_bpm
+    );
 
     let chord = midi::population_to_chord(&eco.species, &eco.populations());
     println!("  Current chord (MIDI notes): {:?}", chord);
@@ -78,8 +94,8 @@ fn main() {
     let vapor = MusicalSpecies::new("Vaporwave", 0.8)
         .growth_rate(0.08)
         .death_rate(0.02)
-        .scale(vec![0, 2, 4, 7, 9])     // pentatonic
-        .rhythm(vec![0.0, 0.25, 0.5])    // half-time feel
+        .scale(vec![0, 2, 4, 7, 9]) // pentatonic
+        .rhythm(vec![0.0, 0.25, 0.5]) // half-time feel
         .tempo_range((60.0, 90.0))
         .timbre(TimbreProfile {
             brightness: 0.3,
@@ -87,6 +103,8 @@ fn main() {
             complexity: 0.4,
             dynamics: 0.3,
         });
-    println!("  {} created: scale={:?}, tempo={}-{}",
-        vapor.name, vapor.scale, vapor.tempo_range.0, vapor.tempo_range.1);
+    println!(
+        "  {} created: scale={:?}, tempo={}-{}",
+        vapor.name, vapor.scale, vapor.tempo_range.0, vapor.tempo_range.1
+    );
 }

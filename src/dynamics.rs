@@ -23,7 +23,10 @@ impl LotkaVolterra {
             return Err(Error::EmptyEcosystem);
         }
         let n = species.len();
-        let intrinsic: Vec<f64> = species.iter().map(|s| s.growth_rate - s.death_rate).collect();
+        let intrinsic: Vec<f64> = species
+            .iter()
+            .map(|s| s.growth_rate - s.death_rate)
+            .collect();
 
         let mut interaction_matrix = vec![vec![0.0_f64; n]; n];
         for (i, sp) in species.iter().enumerate() {
